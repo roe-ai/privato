@@ -85,7 +85,8 @@ def login_url(nonce: str) -> str:
     return _url(LOGIN_SCOPE, _state("login", nonce), prompt="select_account")
 
 
-async def complete_login(code: str, state: str, nonce: str) -> dict:
+async def complete_login(code: str, state: str, nonce: str, new_accounts: bool = False) -> dict:
+    """`new_accounts`: whether someone new gets an account. The first person on a server always does."""
     _check_state(state, "login", nonce)
     async with httpx.AsyncClient(timeout=15) as client:
         tokens = await _exchange(client, code)
@@ -102,6 +103,8 @@ async def complete_login(code: str, state: str, nonce: str) -> dict:
         return {**user, "email": profile["email"], "name": profile.get("name"), "picture": profile.get("picture"), "created": False}
 
     first = not await db.one("SELECT 1 AS ok FROM users LIMIT 1")
+    if not (new_accounts or first):
+        raise AccessError("signups_paused", "New sign-ups are paused. If you already have an account, sign in.", 403)
     user = await db.insert(
         "users",
         {

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { api, ApiError, type User } from "@/lib/api";
 import { finishConnect } from "@/lib/connect-return";
 import { LOGIN_NEXT_COOKIE, LOGIN_NONCE_COOKIE, SESSION_COOKIE, safeNext, sealSession, sessionCookieOptions } from "@/lib/session-token";
+import { signupsPaused } from "@/lib/signups";
 
 /** Google redirects to the dashboard root; proxy.ts rewrites that hit here. `state` says which flow it was:
  *  `login.…` signs in, `gmail.…` / `calendar.…` / `drive.…` connects that account. */
@@ -25,7 +26,7 @@ async function finishSignIn(request: NextRequest, params: URLSearchParams, state
   if (!nonce) return fail("Your sign-in took too long. Please try again.");
   let user: User & { created: boolean };
   try {
-    user = await api("/admin/auth/google/complete", { method: "POST", body: JSON.stringify({ code, state, nonce }) });
+    user = await api("/admin/auth/google/complete", { method: "POST", body: JSON.stringify({ code, state, nonce, new_accounts: !signupsPaused() }) });
   } catch (e) {
     return fail(message(e, "Couldn't sign you in"));
   }

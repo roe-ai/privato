@@ -1,5 +1,6 @@
 import { signInWithGoogle } from "@/app/actions";
 import { BrandMark } from "@/components/ui";
+import { PAUSED, signupsPaused } from "@/lib/signups";
 
 function GoogleG() {
   return (
@@ -29,7 +30,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {error && (
           <p className="mt-3 text-[13px] text-red-600">{error === "cancelled" ? "Sign-in was cancelled. Try again when you're ready." : error}</p>
         )}
-        <p className="mt-6 text-[12px] text-faint">New here? This creates your account. Signing in only shares your name and email.</p>
+        {error !== PAUSED && (
+          <p className="mt-6 text-[12px] text-faint">{signupsPaused() ? PAUSED : "New here? This creates your account. Signing in only shares your name and email."}</p>
+        )}
       </div>
     </div>
   );
