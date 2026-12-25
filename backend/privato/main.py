@@ -194,7 +194,7 @@ class LoginCode(BaseModel):
 @admin.post("/auth/google/complete")
 async def auth_google_complete(body: LoginCode):
     user = await google_oauth.complete_login(body.code, body.state, body.nonce, body.new_accounts)
-    return {**_public_user(user), "created": user["created"]}
+    return {**_public_user(user), "created": user["created"], "new_accounts": body.new_accounts}
 
 
 @admin.get("/me")
