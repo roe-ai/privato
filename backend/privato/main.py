@@ -187,12 +187,14 @@ class LoginCode(BaseModel):
     code: str
     state: str
     nonce: str
+    # True when the dashboard's SIGNUPS_PAUSED is 0.
+    new_accounts: bool = False
 
 
 @admin.post("/auth/google/complete")
 async def auth_google_complete(body: LoginCode):
-    user = await google_oauth.complete_login(body.code, body.state, body.nonce)
-    return {**_public_user(user), "created": user["created"]}
+    user = await google_oauth.complete_login(body.code, body.state, body.nonce, body.new_accounts)
+    return {**_public_user(user), "created": user["created"], "new_accounts": body.new_accounts}
 
 
 @admin.get("/me")
